@@ -5,6 +5,6 @@ _Static_assert(MBEDTLS_VERSION_MAJOR == 3, "ESP-IDF 5.5.3 uses mbedTLS 3");
 
 int main(void)
 {
-    assert(0);
+    assert(mbedtls_version_get_number() == MBEDTLS_VERSION_NUMBER);
     return 0;
 }
