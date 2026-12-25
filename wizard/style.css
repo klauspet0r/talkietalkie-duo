@@ -1,0 +1,99 @@
+/* Colours are the ones in assets/. */
+:root {
+  color-scheme: light dark;
+  --ink: #17130f;
+  --cream: #fff1d6;
+  --pink: #ff9fc2;
+  --yellow: #ffc21f;
+  --red: #f33d18;
+  --page: var(--cream);
+  --text: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: var(--ink);
+    --text: var(--cream);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  background: var(--page);
+  color: var(--text);
+  font: 1.125rem/1.5 system-ui, sans-serif;
+}
+
+.name, #mode-title, legend, button {
+  font-family: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  font-stretch: condensed;
+  font-weight: 700;
+}
+
+p { max-width: 36rem; margin: 0 0 1rem; }
+h1 { margin: 0; }
+h1:focus { outline: none; }
+#mode-title { margin-bottom: 1.25rem; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; }
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Steps: the red ribbon grows from box to box */
+header { margin-bottom: 1.5rem; }
+.name { margin-bottom: .5rem; font-size: 1.375rem; }
+#progress { display: flex; margin: 0; padding: 0; list-style: none; }
+#progress li { flex: 1; padding-top: .375rem; border-top: .625rem solid color-mix(in srgb, var(--text) 20%, transparent); font-size: 1rem; }
+#progress .reached { border-color: var(--red); }
+#progress [aria-current] { font-weight: 700; }
+
+.notice { max-width: none; margin-bottom: 1.5rem; padding: .75rem 1rem; border: 2px solid var(--text); }
+.warning { border-color: var(--red); background: var(--red); color: var(--ink); }
+
+/* Artwork: each picture holds three panels side by side, one is shown */
+.panel { display: block; width: 100%; aspect-ratio: 400 / 282; object-fit: cover; }
+.first { object-position: 0; }
+.second { object-position: 50%; }
+.third { object-position: 100%; }
+.cream { background: var(--cream); color: var(--ink); }
+.pink { background: var(--pink); color: var(--ink); }
+.yellow { background: var(--yellow); color: var(--ink); }
+
+.modes { display: grid; margin-bottom: 1.25rem; border: 3px solid var(--text); }
+.modes label { position: relative; cursor: pointer; }
+.modes label:has(:checked)::after { content: ""; position: absolute; inset: 0; border: .5rem solid var(--red); pointer-events: none; }
+.modes label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -1rem; }
+.modes input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--ink); color-scheme: light; }
+.modes input:focus-visible { outline: none; }
+.choice { display: flex; gap: .75rem; padding: 0 1.5rem 1.75rem; }
+
+.split { display: grid; }
+.content { padding: 1.5rem 0; }
+
+fieldset { max-width: 36rem; margin: 0 0 1.5rem; padding: 0; border: 0; }
+legend { padding: 0; font-size: 1.625rem; }
+fieldset label { display: block; margin-bottom: .25rem; }
+fieldset input { width: 100%; margin-bottom: .75rem; padding: .625rem .75rem; border: 2px solid var(--text); border-radius: 0; background: transparent; color: inherit; font: inherit; }
+.check { display: flex; align-items: center; gap: .625rem; margin-bottom: 1rem; }
+.check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--red); }
+
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+button { padding: .625rem 1.75rem; border: 3px solid var(--red); border-radius: 0; background: var(--red); color: var(--ink); font-size: 1.375rem; cursor: pointer; }
+button:focus-visible { outline-color: var(--text); }
+.back { border-color: var(--text); background: transparent; color: var(--text); }
+
+.controls { display: grid; }
+.controls img { display: block; width: 100%; object-fit: cover; }
+.keys { aspect-ratio: 735 / 460; object-position: 0; }
+.lights { aspect-ratio: 465 / 460; object-position: 100%; }
+
+@media (min-width: 48rem) {
+  .modes { grid-template-columns: repeat(3, 1fr); }
+  .split { grid-template-columns: 1fr 1fr; }
+  .split h1 { display: grid; align-items: center; min-height: 26rem; }
+  .content { padding: 1.5rem 0 1.5rem 2.5rem; }
+  .controls { grid-template-columns: 735fr 465fr; }
+}
