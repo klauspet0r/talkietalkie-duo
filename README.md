@@ -44,7 +44,7 @@ A web page flashes both boards, pairs them and stores the Wi-Fi details. Nothing
 
 ## What you need
 
-- Two Waveshare ESP32-S3-AUDIO-Boards with speaker, in the case they come with
+- Two Waveshare ESP32-S3-AUDIO-Boards with speaker
 - A USB-C cable
 - A computer with Chrome or Edge, for setup only
 

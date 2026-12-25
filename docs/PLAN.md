@@ -8,8 +8,6 @@ Version 1.0 is done when a stranger manages that with the guide alone, and is go
 
 ## Order of work
 
-Issues in the same row can be worked on at the same time once their dependencies are closed.
-
 | Milestone | Issues | Result |
 |---|---|---|
 | **1 Foundations** | [#1](https://github.com/klauspet0r/talkietalkie-duo/issues/1) structure · [#2](https://github.com/klauspet0r/talkietalkie-duo/issues/2) host tests · [#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3) radio range · [#4](https://github.com/klauspet0r/talkietalkie-duo/issues/4) radio next to Wi-Fi · [#5](https://github.com/klauspet0r/talkietalkie-duo/issues/5) broker over days | The risky assumptions are measured |
@@ -18,28 +16,18 @@ Issues in the same row can be worked on at the same time once their dependencies
 | **4 Setup wizard** | [#18](https://github.com/klauspet0r/talkietalkie-duo/issues/18) design, then [#19](https://github.com/klauspet0r/talkietalkie-duo/issues/19) flashing · [#21](https://github.com/klauspet0r/talkietalkie-duo/issues/21) releases, then [#20](https://github.com/klauspet0r/talkietalkie-duo/issues/20) pairing | Setup without installing anything |
 | **5 Proof and release** | [#22](https://github.com/klauspet0r/talkietalkie-duo/issues/22) own broker · [#23](https://github.com/klauspet0r/talkietalkie-duo/issues/23) failures · [#24](https://github.com/klauspet0r/talkietalkie-duo/issues/24) parcel · [#25](https://github.com/klauspet0r/talkietalkie-duo/issues/25) guide · [#26](https://github.com/klauspet0r/talkietalkie-duo/issues/26) video, then [#27](https://github.com/klauspet0r/talkietalkie-duo/issues/27) release | v1.0 and message to Waveshare |
 
-```mermaid
-flowchart LR
-  1 --> 2 & 3 & 5 & 6 & 9 & 18
-  3 --> 4
-  2 --> 7 & 8 & 10
-  6 & 7 & 10 --> 11
-  4 & 8 --> 12
-  9 --> 14
-  8 & 14 --> 13
-  5 & 8 & 14 --> 15
-  8 & 10 --> 16
-  11 & 12 & 13 & 15 & 16 --> 17
-  18 --> 19 & 21
-  9 & 18 & 19 --> 20
-  15 --> 22
-  17 --> 23 & 26
-  17 & 20 --> 24
-  20 --> 25
-  21 & 22 & 23 & 24 & 25 & 26 --> 27
-```
+## What can run at the same time
 
-After [#1](https://github.com/klauspet0r/talkietalkie-duo/issues/1), six issues can start at once: [#2](https://github.com/klauspet0r/talkietalkie-duo/issues/2), [#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3), [#5](https://github.com/klauspet0r/talkietalkie-duo/issues/5), [#6](https://github.com/klauspet0r/talkietalkie-duo/issues/6), [#9](https://github.com/klauspet0r/talkietalkie-duo/issues/9) and [#18](https://github.com/klauspet0r/talkietalkie-duo/issues/18).
+Each wave can start once the issues it depends on are closed. Within a wave, every issue has its own files.
+
+| Wave | Issues |
+|---:|---|
+| 1 | [#2](https://github.com/klauspet0r/talkietalkie-duo/issues/2) · [#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3) · [#5](https://github.com/klauspet0r/talkietalkie-duo/issues/5) · [#6](https://github.com/klauspet0r/talkietalkie-duo/issues/6) · [#9](https://github.com/klauspet0r/talkietalkie-duo/issues/9) · [#18](https://github.com/klauspet0r/talkietalkie-duo/issues/18) |
+| 2 | [#4](https://github.com/klauspet0r/talkietalkie-duo/issues/4) · [#7](https://github.com/klauspet0r/talkietalkie-duo/issues/7) · [#8](https://github.com/klauspet0r/talkietalkie-duo/issues/8) · [#10](https://github.com/klauspet0r/talkietalkie-duo/issues/10) · [#14](https://github.com/klauspet0r/talkietalkie-duo/issues/14) · [#19](https://github.com/klauspet0r/talkietalkie-duo/issues/19) · [#21](https://github.com/klauspet0r/talkietalkie-duo/issues/21) |
+| 3 | [#11](https://github.com/klauspet0r/talkietalkie-duo/issues/11) · [#12](https://github.com/klauspet0r/talkietalkie-duo/issues/12) · [#13](https://github.com/klauspet0r/talkietalkie-duo/issues/13) · [#15](https://github.com/klauspet0r/talkietalkie-duo/issues/15) · [#16](https://github.com/klauspet0r/talkietalkie-duo/issues/16) · [#20](https://github.com/klauspet0r/talkietalkie-duo/issues/20) |
+| 4 | [#17](https://github.com/klauspet0r/talkietalkie-duo/issues/17) · [#22](https://github.com/klauspet0r/talkietalkie-duo/issues/22) · [#25](https://github.com/klauspet0r/talkietalkie-duo/issues/25) |
+| 5 | [#23](https://github.com/klauspet0r/talkietalkie-duo/issues/23) · [#24](https://github.com/klauspet0r/talkietalkie-duo/issues/24) · [#26](https://github.com/klauspet0r/talkietalkie-duo/issues/26) |
+| 6 | [#27](https://github.com/klauspet0r/talkietalkie-duo/issues/27) |
 
 ## Decisions
 
