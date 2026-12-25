@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up TalkieTalkie Duo</title>
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="wizard.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="name">TalkieTalkie Duo</p>
+  <nav aria-label="Setup steps">
+    <ol id="progress">
+      <li data-step="mode">Mode</li>
+      <li data-step="wifi">Wi-Fi</li>
+      <li data-step="box-a">Box A</li>
+      <li data-step="box-b">Box B</li>
+      <li data-step="done">Done</li>
+    </ol>
+  </nav>
+</header>
+
+<p class="notice">This is a preview. You can look at every step, but it does not set up your boxes yet.</p>
+<p class="notice warning" id="no-serial" hidden><strong>This browser cannot set up your boxes.</strong> Open this page in Chrome or Edge on a Windows, Mac or Linux computer. Phones and tablets do not work.</p>
+<noscript><p class="notice warning">This page needs JavaScript. Please turn it on and load the page again.</p></noscript>
+
+<!-- Inputs have no name on purpose: a password must never end up in the address bar. -->
+<main>
+  <form id="mode">
+    <h1 tabindex="-1" id="mode-title">Where will your two boxes be?</h1>
+    <div class="modes" role="radiogroup" aria-labelledby="mode-title">
+      <label class="cream">
+        <img class="panel first" src="../assets/modes.svg" alt="Easy">
+        <span class="choice"><input type="radio" name="mode" value="easy" required> <span>Close together, like two kids' rooms, the garden or a campsite. Works without Wi-Fi.</span></span>
+      </label>
+      <label class="pink">
+        <img class="panel second" src="../assets/modes.svg" alt="Wi-Fi">
+        <span class="choice"><input type="radio" name="mode" value="wifi"> <span>In one larger home. Uses your Wi-Fi, and nothing leaves the house.</span></span>
+      </label>
+      <label class="yellow">
+        <img class="panel third" src="../assets/modes.svg" alt="Long Distance">
+        <span class="choice"><input type="radio" name="mode" value="long"> <span>In two different homes, any distance apart. Messages are encrypted and go over the internet.</span></span>
+      </label>
+    </div>
+    <p>You can change this later.</p>
+    <div class="buttons"><button>Continue</button></div>
+  </form>
+
+  <form id="wifi" class="split" autocomplete="off" hidden>
+    <h1 tabindex="-1" class="pink"><img class="panel second" src="../assets/modes.svg" alt="Wi-Fi"></h1>
+    <div class="content">
+      <p>Both boxes get everything you enter here, so you can swap them.</p>
+      <fieldset>
+        <legend>Where box A will be</legend>
+        <label for="ssid-a">Wi-Fi name</label>
+        <input id="ssid-a" class="ssid" required autocapitalize="none" spellcheck="false">
+        <label for="password-a">Password</label>
+        <input id="password-a" class="password" type="password" autocomplete="new-password">
+      </fieldset>
+      <fieldset aria-describedby="hint-b">
+        <legend>Where box B will be</legend>
+        <p id="hint-b">Same Wi-Fi as box A? Leave this empty. <span id="gift">Giving box B away? Enter the Wi-Fi of its new home. Then it only needs to be switched on there.</span></p>
+        <label for="ssid-b">Wi-Fi name</label>
+        <input id="ssid-b" class="ssid" autocapitalize="none" spellcheck="false">
+        <label for="password-b">Password</label>
+        <input id="password-b" class="password" type="password" autocomplete="new-password">
+      </fieldset>
+      <label class="check"><input type="checkbox" id="show-passwords"> Show passwords</label>
+      <p>The boxes need 2.4 GHz Wi-Fi, which most homes have. Someone who has one of the boxes could read these passwords from it.</p>
+      <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
+    </div>
+  </form>
+
+  <form id="box-a" class="split" hidden>
+    <h1 tabindex="-1" class="cream"><img class="panel first" src="../assets/setup.svg" alt="Plug in box A"></h1>
+    <div class="content">
+      <p>Take either box. It becomes box A.</p>
+      <p>Connect it to this computer with a USB-C cable. Some cables only charge, so use one that also carries data. Leave the other box unplugged.</p>
+      <p class="summary"></p>
+      <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
+    </div>
+  </form>
+
+  <form id="box-b" class="split" hidden>
+    <h1 tabindex="-1" class="pink"><img class="panel second" src="../assets/setup.svg" alt="Plug in box B"></h1>
+    <div class="content">
+      <p>Unplug box A and connect the other box with the same cable. It becomes box B.</p>
+      <p class="summary"></p>
+      <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
+    </div>
+  </form>
+
+  <section id="done" hidden>
+    <div class="split">
+      <h1 tabindex="-1" class="yellow"><img class="panel third" src="../assets/setup.svg" alt="Unplug and talk"></h1>
+      <div class="content">
+        <p>Unplug box B and switch both boxes on where you want to use them.</p>
+        <p>Hold K2, the middle key, and speak. Let go to send. The other box glows green until someone taps K2 to listen.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <img class="keys" src="../assets/controls.svg" alt="Keys: K1 louder. K2 in the middle, hold to talk, tap to listen. K3 quieter.">
+      <img class="lights" src="../assets/controls.svg" alt="Lights: full red ring, recording. Amber, sending by radio. Teal, sending via Wi-Fi. Purple, sending long distance. Green, new message. One white light, retrying delivery.">
+    </div>
+  </section>
+</main>
+</body>
+</html>
