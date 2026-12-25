@@ -1,0 +1,11 @@
+name: Something does not work
+description: A box, the wizard or the guide does not do what it should.
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, and what did you expect?, description: Which mode, and what did the light ring show? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Firmware version, description: Shown in the wizard. }
+  - type: textarea
+    attributes: { label: Log, description: Remove Wi-Fi names and passwords first., render: text }

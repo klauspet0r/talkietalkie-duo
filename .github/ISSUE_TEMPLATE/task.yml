@@ -1,0 +1,15 @@
+name: Task
+description: A piece of work that one person or agent can finish on one branch.
+body:
+  - type: textarea
+    attributes: { label: Goal }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Owns, description: Paths this task may change. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Depends on, placeholder: "#8, #10, or nothing" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Done when, value: "- [ ] " }
+    validations: { required: true }
