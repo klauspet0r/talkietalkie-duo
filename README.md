@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="TalkieTalkie Duo: two round speaker boxes, a voice travels from the red one to the green one" width="100%">
+  <img src="assets/hero.svg" alt="TalkieTalkie Duo — Say it here, hear it there. A ribbon connects two speaker boxes." width="100%">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ A web page flashes both boards, pairs them and stores the Wi-Fi details. Nothing
 
 ## Keys and light
 
-<img src="assets/controls.svg" alt="K2 in the middle: hold to talk, tap to listen. K1 louder, K3 quieter. The light ring shows recording, sending, new message and undelivered." width="100%">
+<img src="assets/controls.svg" alt="K2 in the middle: hold to talk, tap to listen. K1 louder, K3 quieter. Red means recording, green means a new message. Three lights show sending by radio (amber), Wi-Fi (teal) or long distance (purple). One white light means retrying delivery." width="100%">
 
 ## What you need
 
