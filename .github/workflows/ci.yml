@@ -34,10 +34,4 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libmbedtls-dev
-      - run: |
-          for component in first second; do
-            dir="firmware/components/$component/host_test"
-            mkdir -p "$dir"
-            echo 'int main(void) { return 0; }' > "$dir/test_example.c"
-          done
       - run: sh firmware/host_tests/run.sh
