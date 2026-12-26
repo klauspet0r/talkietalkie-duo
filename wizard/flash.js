@@ -63,10 +63,12 @@ export async function flash(port, image, onProgress) {
         if (part === parts.length - 1) onProgress(written / total);
       },
     });
-    /* Restart the box. The library's own hard reset only lets go of the line, it never pulls it. */
-    await transport.setRTS(true);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    await transport.setRTS(false);
+    /* Restart the box. The library's own hard reset only lets go of the line and never pulls it.
+     * Both lines must be low first, otherwise the chip starts in its flasher again. */
+    for (const pull of [false, true, false]) {
+      await transport.setRTS(pull);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
   } catch (error) {
     if (error instanceof SetupError) throw error;
     throw new SetupError('Installing was interrupted. Check the cable and try again. The box is not broken.', { cause: error });
