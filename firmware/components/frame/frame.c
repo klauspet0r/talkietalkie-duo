@@ -74,6 +74,7 @@ size_t frame_seal(const frame_keys_t *keys, frame_type_t type, uint64_t id,
     for (int i = 0; i < 8; i++) frame[8 + i] = (uint8_t)(id >> (8 * i));
     if (!random_nonce(frame + NONCE_AT)) return 0;
 
+    if (!body) body = frame; /* the chip's AES wants a valid address even for an empty body */
     mbedtls_gcm_context gcm;
     mbedtls_gcm_init(&gcm);
     bool ok = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, keys->send_key, 256) == 0
