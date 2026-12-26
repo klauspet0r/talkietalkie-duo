@@ -134,3 +134,5 @@ TTD {"ok":false,"error":"wrong_password"}
 | `wrong_password` | The network refused the password |
 | `no_address` | Joined, but the router gave no address |
 | `not_ready` | Cannot test right now, for example in Easy mode |
+
+For a one-fragment transfer only, bit 0 of the first status byte confirms receipt. Bits 4–7 give the responder's current primary channel (1–13). Ignore 0 (unknown or older firmware), 14 and 15. Older readers ignore these padding bits. A sender may use this hint only after a matching acknowledgement and only while disconnected from Wi-Fi. Multi-fragment bitmaps are unchanged.
