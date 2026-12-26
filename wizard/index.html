@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The page may only load its own files. Nothing entered here can be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Set up TalkieTalkie Duo</title>
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="style.css">
-<script src="wizard.js" defer></script>
+<script type="module" src="wizard.js"></script>
 </head>
 <body>
 <header>
@@ -17,12 +19,12 @@
       <li data-step="wifi">Wi-Fi</li>
       <li data-step="box-a">Box A</li>
       <li data-step="box-b">Box B</li>
+      <li data-step="change">Save</li>
       <li data-step="done">Done</li>
     </ol>
   </nav>
 </header>
 
-<p class="notice">This is a preview. You can look at every step, but it does not set up your boxes yet.</p>
 <p class="notice warning" id="no-serial" hidden><strong>This browser cannot set up your boxes.</strong> Open this page in Chrome or Edge on a Windows, Mac or Linux computer. Phones and tablets do not work.</p>
 <noscript><p class="notice warning">This page needs JavaScript. Please turn it on and load the page again.</p></noscript>
 
@@ -45,7 +47,8 @@
       </label>
     </div>
     <p>You can change this later.</p>
-    <div class="buttons"><button>Continue</button></div>
+    <div class="buttons"><button>Continue</button><button type="button" class="back" id="change-box">Change a box you already set up</button></div>
+    <p id="mode-status" class="status" role="status"></p>
   </form>
 
   <form id="wifi" class="split" autocomplete="off" hidden>
@@ -67,6 +70,17 @@
         <label for="password-b">Password</label>
         <input id="password-b" class="password" type="password" autocomplete="new-password">
       </fieldset>
+      <p id="keep-hint" hidden>Leave a password empty to keep the one the box already knows.</p>
+      <details id="own-broker">
+        <summary>Use your own message broker</summary>
+        <p>Only if you run one yourself. Leave this empty for the free one.</p>
+        <label for="broker">Address</label>
+        <input id="broker" autocapitalize="none" spellcheck="false" placeholder="mqtts://example.org:8883">
+        <label for="broker-user">User</label>
+        <input id="broker-user" autocapitalize="none" spellcheck="false">
+        <label for="broker-password">Password</label>
+        <input id="broker-password" class="secret" type="password" autocomplete="new-password">
+      </details>
       <label class="check"><input type="checkbox" id="show-passwords"> Show passwords</label>
       <p>The boxes need 2.4 GHz Wi-Fi, which most homes have. Someone who has one of the boxes could read these passwords from it.</p>
       <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
@@ -79,7 +93,9 @@
       <p>Take either box. It becomes box A.</p>
       <p>Connect it to this computer with a USB-C cable. Some cables only charge, so use one that also carries data. Leave the other box unplugged.</p>
       <p class="summary"></p>
-      <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
+      <progress max="1" value="0" hidden></progress>
+      <p class="status" role="status"></p>
+      <div class="buttons"><button>Set up box A</button><button type="button" class="back">Back</button></div>
     </div>
   </form>
 
@@ -88,7 +104,20 @@
     <div class="content">
       <p>Unplug box A and connect the other box with the same cable. It becomes box B.</p>
       <p class="summary"></p>
-      <div class="buttons"><button>Continue</button><button type="button" class="back">Back</button></div>
+      <progress max="1" value="0" hidden></progress>
+      <p class="status" role="status"></p>
+      <div class="buttons"><button>Set up box B</button><button type="button" class="back">Back</button></div>
+    </div>
+  </form>
+
+  <form id="change" class="split" hidden>
+    <h1 tabindex="-1" class="cream"><img class="panel first" src="../assets/setup.svg" alt="Save the new settings"></h1>
+    <div class="content">
+      <p>Leave the box connected. It keeps its partner and its messages.</p>
+      <p class="summary"></p>
+      <progress max="1" value="0" hidden></progress>
+      <p class="status" role="status"></p>
+      <div class="buttons"><button>Save</button><button type="button" class="back">Back</button></div>
     </div>
   </form>
 
@@ -96,7 +125,8 @@
     <div class="split">
       <h1 tabindex="-1" class="yellow"><img class="panel third" src="../assets/setup.svg" alt="Unplug and talk"></h1>
       <div class="content">
-        <p>Unplug box B and switch both boxes on where you want to use them.</p>
+        <p id="done-text">Unplug box B and switch both boxes on where you want to use them.</p>
+        <p id="not-here"></p>
         <p>Hold K2, the middle key, and speak. Let go to send. The other box glows green until someone taps K2 to listen.</p>
         <div class="buttons"><button type="button" id="restart">Start over</button></div>
       </div>
