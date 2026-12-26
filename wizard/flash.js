@@ -63,7 +63,10 @@ export async function flash(port, image, onProgress) {
         if (part === parts.length - 1) onProgress(written / total);
       },
     });
-    await loader.after('hard_reset');
+    /* Restart the box. The library's own hard reset only lets go of the line, it never pulls it. */
+    await transport.setRTS(true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await transport.setRTS(false);
   } catch (error) {
     if (error instanceof SetupError) throw error;
     throw new SetupError('Installing was interrupted. Check the cable and try again. The box is not broken.', { cause: error });
