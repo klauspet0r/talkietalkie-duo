@@ -37,3 +37,37 @@ These values hold for a clear path. The three open places decide whether they st
 3. Box A shows running amber lights while it sends. Take the time until they go out.
 4. Listen on box B to the end. White light on box A means it did not get through.
 5. Three times per place. Note walls (brick, concrete, wood), floors and metres.
+
+## Radio next to Wi-Fi ([#4](https://github.com/klauspet0r/talkietalkie-duo/issues/4))
+
+Measured on 2026-12-26 on one desk. Box A was joined to a Wi-Fi (a laptop hotspot on channel 1), box B was not. The microphone was replaced with a tone.
+
+A box starts on channel 1, so B would have found A without searching. To measure the search, B was put on each of the other channels before every message. For B that is the same as a router that has moved. **A router that really changes its channel is still open**, because the hotspot does not let us choose one.
+
+| Case | Tries | Time until the message had arrived |
+|---|---:|---|
+| B sends, already on the right channel | 4 | 0.4 to 1.2 s |
+| B sends, on a wrong channel (2 to 13) | 12 | typical 1.6 s, worst 2.0 s |
+| A sends, B on a wrong channel | 3 | 1.6 s, 13.5 s, 13.7 s |
+| A sends, B has just been switched on | 4 | 1.5 s |
+| B keeps trying a Wi-Fi with a wrong password meanwhile | 4 | 1.1 to 1.5 s |
+
+One of the 12 tries is not in the range: channel 2 took 0.4 s, probably because neighbouring channels overlap.
+
+A cannot search, because it is tied to its router. If B is on a wrong channel, A has to wait until B looks for it, which B does every 30 to 35 seconds when it hears nothing. That is the worst case, and it only happens after the router has moved.
+
+| Both boxes | 2 s message, 32 KB | Not acknowledged |
+|---|---:|---:|
+| Without Wi-Fi ([#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3)) | 0.31 s | 0 |
+| Joined to the same Wi-Fi | 0.31 to 0.32 s | 0 |
+
+### Power save
+
+B sent five messages of 4 s (64 KB) to A in each setting of A.
+
+| Wi-Fi power save of A | Time | Not acknowledged |
+|---|---:|---:|
+| Off | 626 to 631 ms | 0 |
+| On (`WIFI_PS_MIN_MODEM`) | 628 to 633 ms | 0 |
+
+No difference on one desk with one hotspot. **Recommendation: leave it off**, as the firmware does. The boxes run from a USB supply, and a radio that sleeps can miss packets with another router or at the edge of its range.
