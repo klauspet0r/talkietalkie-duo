@@ -50,6 +50,23 @@ The first 28 bytes are authenticated along with the body. A complete frame is at
 | 4 | 4 | Number of samples, at most 960,000 (30 s) |
 | 8 | n | Samples, two per byte |
 
+### Test vectors
+
+The secret is the 32 bytes `00 01 02 … 1f`. The voice frame has id 1, the nonce `00 … 0b` and the body `01000000040000007788`. The confirmation has id 1 and the nonce `0c … 17`.
+
+| | Hex |
+|---|---|
+| a2b | `81a0414719070d642bd9522a570f0c7166a878719718bd1c052edef99e8416cb` |
+| b2a | `da8f6a9cc49103b29e710f393ce05ab79d62ff862765f2d6af8bac76ef0d9e44` |
+| topic | `3902ebcabf38d6cbfe21c074b86b7b19` |
+| radio | `0d36f3ef6fe2f44c` |
+| lan | `1470513f25a10dee` |
+| pair | `26344af9` |
+| voice from a | `54544431016100000100000000000000000102030405060708090a0b72cbdba940e3205e8f1c1bedd21330170667a16f2f7ac69dc216` |
+| confirmation from b | `545444310262000001000000000000000c0d0e0f10111213141516171f8b9247b6bf5943d03e57001719b34b` |
+
+`firmware/components/frame/host_test/vectors.py` creates them without using the firmware's code.
+
 ## Paths
 
 ### Home Wi-Fi
