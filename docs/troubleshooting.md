@@ -4,12 +4,12 @@ Find what the light ring shows.
 
 | Light | Meaning | What to do |
 |---|---|---|
-| **None** | Ready, nothing new | Nothing. If K2 does nothing either, see [below](#the-box-does-nothing-at-all) |
+| **None** | Ready, nothing to do. This is normal | Nothing. If K2 does nothing either, see [below](#the-box-does-nothing-at-all) |
 | **Red, full ring** | Recording | Speak. It stops by itself after 30 seconds |
 | **Red, two flashes** | That did not work | See [below](#red-two-flashes) |
 | **Amber, running** | Sending by radio | Wait |
-| **Teal, running** | Sending via Wi-Fi | Wait |
-| **Violet, running** | Sending over the internet | Wait |
+| **Teal, running** | Sending via Wi-Fi | Wait. Often only a short flash |
+| **Purple, running** | Sending over the internet | Wait |
 | **Green, slow pulse** | New message | Tap K2 |
 | **White, a single slow light** | Not delivered yet | See [below](#white-light-for-a-long-time) |
 | **Blue, slow pulse** | Hotspot for a phone is open | It closes by itself after five minutes |
@@ -21,7 +21,12 @@ Your message is safe and is sent again by itself. The pauses between tries grow,
 - Is the other box plugged in?
 - Has the other box five messages nobody has listened to? Then it is full. Listen to one there.
 - **Easy:** Bring both boxes into one room. If it works there, the distance is too large. Choose Wi-Fi mode instead.
+- **Wi-Fi:** Are both boxes in the same Wi-Fi? Guest networks often keep devices apart. Then the boxes can only use radio, which does not reach as far. Use your normal Wi-Fi.
 - **Wi-Fi and Long Distance:** Did the Wi-Fi name or password change? Connect the box to the computer and choose **Change a box you already set up**, or use a phone as described below.
+
+## Amber although both boxes are in the Wi-Fi
+
+The boxes did not find each other there, so they used radio. The message still arrives. If this happens every time, check for a guest network as described above.
 
 ## The box is in another home and does not connect
 
@@ -29,7 +34,7 @@ This works with any phone, without an app. In Easy mode there is no hotspot.
 
 1. Hold **K1 and K3** together for five seconds until the ring turns blue.
 2. On the phone, join the Wi-Fi **Talkie-** followed by four characters. It has no password. If the phone says there is no internet, stay connected.
-3. A page opens. If not, open `http://192.168.4.1` in the browser.
+3. A page opens by itself. If not, open `http://192.168.4.1` in the browser.
 4. Choose the Wi-Fi, enter its password, press **Connect**.
 5. The blue light goes out: done. If it stays blue for more than 30 seconds, join the hotspot again and check the password.
 
