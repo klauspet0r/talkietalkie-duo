@@ -1,1 +1,3 @@
-idf_component_register(INCLUDE_DIRS "include")
+idf_component_register(SRCS "frame.c"
+                       INCLUDE_DIRS "include"
+                       PRIV_REQUIRES mbedtls)
