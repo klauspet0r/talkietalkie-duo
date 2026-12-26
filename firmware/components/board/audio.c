@@ -16,7 +16,6 @@
 #define PLAY_OUT_MS  (DMA_BLOCKS * DMA_FRAMES * 1000 / SAMPLE_RATE + 10)
 
 static esp_codec_dev_handle_t s_speaker, s_microphone;
-static int s_volume = 70;
 
 static const esp_codec_dev_sample_info_t FORMAT = {
     .sample_rate = SAMPLE_RATE,
@@ -29,6 +28,7 @@ static esp_err_t i2s_init(i2s_chan_handle_t *tx, i2s_chan_handle_t *rx)
     i2s_chan_config_t channel = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     channel.dma_desc_num = DMA_BLOCKS;
     channel.dma_frame_num = DMA_FRAMES;
+    channel.auto_clear = true; /* silence when there is nothing to play */
     i2s_std_config_t config = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(SAMPLE_RATE),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO),
@@ -83,11 +83,14 @@ esp_err_t audio_init(i2c_master_bus_handle_t bus)
     s_microphone = esp_codec_dev_new(&microphone);
     if (!s_speaker || !s_microphone) return ESP_FAIL;
 
-    /* The microphone starts with a loud click that takes 100 ms to fade out. So it stays on, and what
-     * nobody asked for is overwritten in the driver's buffers. */
+    /* Both stay on, only the amplifier is switched. The microphone starts with a loud click that takes
+     * 100 ms to fade out, and closing the speaker would stop the clock they share. What nobody reads
+     * is overwritten in the driver's buffers. */
     esp_codec_dev_sample_info_t format = FORMAT;
-    if (esp_codec_dev_open(s_microphone, &format) != ESP_CODEC_DEV_OK) return ESP_FAIL;
-    return result(esp_codec_dev_set_in_gain(s_microphone, MIC_GAIN_DB));
+    err = result(esp_codec_dev_open(s_speaker, &format));
+    if (err == ESP_OK) err = result(esp_codec_dev_open(s_microphone, &format));
+    if (err == ESP_OK) err = result(esp_codec_dev_set_in_gain(s_microphone, MIC_GAIN_DB));
+    return err;
 }
 
 /* Starts with the last 25 ms before the call, which are still in the driver's buffers. */
@@ -108,15 +111,11 @@ esp_err_t board_record_stop(void)
 
 esp_err_t board_volume(uint8_t percent)
 {
-    s_volume = percent > 100 ? 100 : percent;
-    return result(esp_codec_dev_set_out_vol(s_speaker, s_volume));
+    return result(esp_codec_dev_set_out_vol(s_speaker, percent > 100 ? 100 : percent));
 }
 
 esp_err_t board_play_start(void)
 {
-    esp_codec_dev_sample_info_t format = FORMAT;
-    if (esp_codec_dev_open(s_speaker, &format) != ESP_CODEC_DEV_OK) return ESP_FAIL;
-    esp_codec_dev_set_out_vol(s_speaker, s_volume);
     return expander_amplifier(true);
 }
 
@@ -128,6 +127,5 @@ esp_err_t board_play_write(const int16_t *pcm, size_t samples)
 esp_err_t board_play_stop(void)
 {
     vTaskDelay(pdMS_TO_TICKS(PLAY_OUT_MS)); /* let the last word finish */
-    expander_amplifier(false);
-    return result(esp_codec_dev_close(s_speaker));
+    return expander_amplifier(false);
 }
