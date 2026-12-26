@@ -118,6 +118,19 @@ TTD {"ok":false,"error":"wrong_password"}
 
 - `mode` is `easy`, `wifi` or `long`. An empty `broker` means the default.
 - `set` changes only the fields it contains. `wifi` replaces the whole list, at most 4 entries. An entry without `password` keeps the stored one.
+- `broker` is an `mqtts://` or `mqtt://` address, `broker_user` and `broker_password` are its optional login. A new `broker` without them clears the stored login.
 - `secret` needs `box`. A new secret clears the mailbox and starts the message counter again.
 - Everything is checked first. On an error nothing changes.
 - Secret and passwords are never sent back.
+- The box restarts right after a successful `set`. Ask for `info` until it answers again.
+
+| Error | Meaning |
+|---|---|
+| `bad_request` | Not valid JSON, unknown command, or a field with a wrong type, length or value |
+| `not_paired` | The box has no secret yet and the command did not bring one |
+| `storage` | Could not be saved, the old settings are still there |
+| `unknown_wifi` | `test_wifi` for a network that is not stored |
+| `not_found` | The network is not in range or does not use 2.4 GHz |
+| `wrong_password` | The network refused the password |
+| `no_address` | Joined, but the router gave no address |
+| `not_ready` | Cannot test right now, for example in Easy mode |

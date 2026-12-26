@@ -33,5 +33,9 @@ esp_err_t settings_init(void);
 void settings_get(settings_t *out);
 /* All or nothing. */
 esp_err_t settings_save(const settings_t *in);
+/* Used by the USB command `test_wifi`. `test` may block for up to 25 s and returns NULL if the box
+ * could join the saved network, otherwise an error code from docs/PROTOCOL.md. Set it before
+ * settings_usb_start(). Without it the answer is `not_ready`. */
+void settings_usb_wifi_test(const char *(*test)(const char *ssid));
 /* Answers USB commands in the background. `on_change` runs after new settings are saved. */
 esp_err_t settings_usb_start(void (*on_change)(bool new_pairing));
