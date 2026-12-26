@@ -38,6 +38,12 @@ int transfer_count(size_t frame_len)
     return (frame_len + RADIO_FRAGMENT - 1) / RADIO_FRAGMENT;
 }
 
+uint8_t transfer_channel(transfer_t t, const uint8_t arrived[RADIO_BITS])
+{
+    uint8_t channel = arrived[0] >> 4;
+    return t.count == 1 && transfer_has(arrived, 0) && channel <= RADIO_CHANNELS ? channel : 0;
+}
+
 bool transfer_has(const uint8_t bits[RADIO_BITS], int index)
 {
     return bits[index / 8] >> (index % 8) & 1;
@@ -87,10 +93,12 @@ packet_result_t assembly_add(assembly_t *a, const uint8_t radio[8], const uint8_
     return PACKET_COMPLETE;
 }
 
-size_t assembly_status(const assembly_t *a, const uint8_t radio[8], uint8_t *packet)
+size_t assembly_status(const assembly_t *a, const uint8_t radio[8], uint8_t *packet, uint8_t channel)
 {
     size_t bytes = (a->t.count + 7) / 8;
     put_header(packet, radio, (header_t){a->t, KIND_STATUS, 0});
     memcpy(packet + RADIO_HEADER, a->arrived, bytes);
+    /* Only a single fragment leaves the high nibble free for the channel hint. */
+    if (a->t.count == 1) packet[RADIO_HEADER] |= channel << 4;
     return RADIO_HEADER + bytes;
 }

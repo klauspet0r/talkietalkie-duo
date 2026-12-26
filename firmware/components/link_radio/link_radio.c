@@ -21,7 +21,6 @@
 #include "freertos/task.h"
 #include "transfer.h"
 
-#define CHANNELS       13
 #define ANSWER_MS      40    /* for a status after a single packet */
 #define STATUS_MS      250   /* for a status after many packets */
 #define STATUS_TRIES   10
@@ -168,7 +167,7 @@ static void receive_task(void *arg)
     while (true) {
         if (xQueueReceive(s_received, &in, report ? pdMS_TO_TICKS(QUIET_MS) : portMAX_DELAY) != pdTRUE) {
             report = false;
-            if (large.open && other_address(other)) send_packet(other, out, assembly_status(&large, s_keys->radio, out));
+            if (large.open && other_address(other)) send_packet(other, out, assembly_status(&large, s_keys->radio, out, 0));
             continue;
         }
 
@@ -193,7 +192,10 @@ static void receive_task(void *arg)
             learn_other(in.from);
         }
         if (result == PACKET_COMPLETE || result == PACKET_REPEATED) {
-            send_packet(in.from, out, assembly_status(a, s_keys->radio, out));
+            uint8_t channel = 0;
+            wifi_second_chan_t second;
+            if (a->t.count == 1 && esp_wifi_get_channel(&channel, &second) != ESP_OK) channel = 0;
+            send_packet(in.from, out, assembly_status(a, s_keys->radio, out, channel));
             if (!from_other && !(other_address(other) && memcmp(other, in.from, sizeof(other)) == 0)) {
                 esp_now_del_peer(in.from); /* there is only room for a few addresses */
             }
@@ -226,6 +228,15 @@ static int missing(int from)
     }
     taskEXIT_CRITICAL(&s_status_lock);
     return found;
+}
+
+/* Adjacent channels overlap. A reply alone does not tell us we tuned correctly. */
+static void follow_channel(void)
+{
+    taskENTER_CRITICAL(&s_status_lock);
+    uint8_t channel = transfer_channel(s_current, s_arrived);
+    taskEXIT_CRITICAL(&s_status_lock);
+    if (channel && channel != s_channel && !tied_to_router()) tune(channel);
 }
 
 static bool transfer_to(const uint8_t to[ESP_NOW_ETH_ALEN], const uint8_t *frame, size_t len)
@@ -268,9 +279,10 @@ static bool search(const uint8_t *frame, size_t len)
 {
     if (tied_to_router()) return call(frame, len);
     uint8_t home = s_channel;
-    for (int i = 0; i < CHANNELS; i++) {
-        tune((home - 1 + i) % CHANNELS + 1);
+    for (int i = 0; i < RADIO_CHANNELS; i++) {
+        tune((home - 1 + i) % RADIO_CHANNELS + 1);
         if (call(frame, len)) {
+            follow_channel();
             ESP_LOGI(TAG, "Other box found on channel %d", s_channel);
             return true;
         }
@@ -285,6 +297,7 @@ static bool radio_send(const uint8_t *frame, size_t len)
     xSemaphoreTake(s_sending, portMAX_DELAY);
     if (!tied_to_router()) tune(s_channel); /* looking for a Wi-Fi may have moved us */
     bool ok = other_address(other) && transfer_to(other, frame, len);
+    if (ok && len <= RADIO_FRAGMENT) follow_channel();
     /* Only small frames can be called out: hellos and confirmations. */
     if (!ok && len <= RADIO_FRAGMENT) ok = search(frame, len);
     xSemaphoreGive(s_sending);
