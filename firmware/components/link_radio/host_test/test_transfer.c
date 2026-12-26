@@ -31,7 +31,7 @@ static int send_with_loss(size_t len, uint32_t id, int loss)
             assert(handed_over == 1 && a.len == len && memcmp(a.frame, frame, len) == 0);
             return packets;
         }
-        size_t n = assembly_status(&a, RADIO, packet);
+        size_t n = assembly_status(&a, RADIO, packet, 6);
         if (a.t.transfer == id && rand() % 100 >= loss) assert(transfer_read_status(packet, n, RADIO, t, arrived));
     }
     assert(!"never complete");
@@ -64,7 +64,7 @@ static void wrong_packets(void)
     assert(assembly_add(&a, RADIO, packet, n, false) == PACKET_STORED);
 
     uint8_t arrived[RADIO_BITS] = {0};
-    n = assembly_status(&a, RADIO, packet);
+    n = assembly_status(&a, RADIO, packet, 6);
     assert(transfer_read_status(packet, n, RADIO, t, arrived) && transfer_has(arrived, 1) && !transfer_has(arrived, 0));
     assert(!transfer_read_status(packet, n, RADIO, (transfer_t){78, t.count}, arrived));
     packet[14] = 0xF8, packet[15] = 0xFF; /* far behind the end */
@@ -93,11 +93,29 @@ static void random_packets(void)
     }
 }
 
+static void channel_hint(void)
+{
+    assembly_t one = {.t = {123, 1}, .arrived = {1}};
+    for (int ch = 0; ch <= 15; ch++) {
+        uint8_t arrived[RADIO_BITS] = {0};
+        size_t n = assembly_status(&one, RADIO, packet, ch);
+        assert(n == RADIO_HEADER + 1);
+        assert(transfer_read_status(packet, n, RADIO, one.t, arrived));
+        assert(transfer_has(arrived, 0));
+        assert(transfer_channel(one.t, arrived) == (ch <= 13 ? ch : 0));
+    }
+    uint8_t bits[RADIO_BITS] = {0x61};
+    assert(!transfer_channel((transfer_t){123, 8}, bits));
+    bits[0] = 0x60;
+    assert(!transfer_channel(one.t, bits));
+}
+
 int main(void)
 {
     frame = malloc(FRAME_MAX_BYTES);
     a.frame = malloc(FRAME_MAX_BYTES);
     for (size_t i = 0; i < FRAME_MAX_BYTES; i++) frame[i] = rand();
+    channel_hint();
     complete_frames();
     wrong_packets();
     random_packets();

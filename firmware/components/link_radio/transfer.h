@@ -7,6 +7,7 @@
 
 #include "frame.h"
 
+#define RADIO_CHANNELS 13
 #define RADIO_HEADER    18
 #define RADIO_FRAGMENT  1400 /* starting value, to be confirmed by spike #3 */
 #define RADIO_PACKET    (RADIO_HEADER + RADIO_FRAGMENT)
@@ -25,6 +26,7 @@ int transfer_count(size_t frame_len);
 size_t transfer_data(uint8_t *packet, const uint8_t radio[8], transfer_t t, const uint8_t *frame, size_t len, int index);
 /* True if the packet is a status for `t`. Adds what arrived to `arrived`. */
 bool transfer_read_status(const uint8_t *packet, size_t len, const uint8_t radio[8], transfer_t t, uint8_t arrived[RADIO_BITS]);
+uint8_t transfer_channel(transfer_t t, const uint8_t arrived[RADIO_BITS]);
 bool transfer_has(const uint8_t bits[RADIO_BITS], int index);
 
 typedef struct {
@@ -46,4 +48,4 @@ typedef enum {
 /* With `small_only` only frames of a single fragment are taken. */
 packet_result_t assembly_add(assembly_t *a, const uint8_t radio[8], const uint8_t *packet, size_t len, bool small_only);
 /* What arrived so far, as a packet. Returns the packet length. */
-size_t assembly_status(const assembly_t *a, const uint8_t radio[8], uint8_t *packet);
+size_t assembly_status(const assembly_t *a, const uint8_t radio[8], uint8_t *packet, uint8_t channel);
