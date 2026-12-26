@@ -11,17 +11,12 @@
 
 #define SAMPLE_RATE  32000
 #define MIC_GAIN_DB  24.0
-#define SETTLE_MS    60 /* the microphone starts with a loud click that fades out */
 #define DMA_BLOCKS   6
 #define DMA_FRAMES   160
 #define PLAY_OUT_MS  (DMA_BLOCKS * DMA_FRAMES * 1000 / SAMPLE_RATE + 10)
 
 static esp_codec_dev_handle_t s_speaker, s_microphone;
 static int s_volume = 70;
-
-/* The codecs run in stereo. Recording and playing never overlap, so they share the buffer. */
-#define BLOCK 512
-static int16_t s_stereo[BLOCK][2];
 
 static const esp_codec_dev_sample_info_t FORMAT = {
     .sample_rate = SAMPLE_RATE,
@@ -49,6 +44,11 @@ static const audio_codec_ctrl_if_t *control(i2c_master_bus_handle_t bus, uint8_t
 {
     audio_codec_i2c_cfg_t config = {.port = BOARD_I2C_PORT, .addr = address, .bus_handle = bus};
     return audio_codec_new_i2c_ctrl(&config);
+}
+
+static esp_err_t result(int codec_error)
+{
+    return codec_error == ESP_CODEC_DEV_OK ? ESP_OK : ESP_FAIL;
 }
 
 esp_err_t audio_init(i2c_master_bus_handle_t bus)
@@ -81,39 +81,29 @@ esp_err_t audio_init(i2c_master_bus_handle_t bus)
     };
     s_speaker = esp_codec_dev_new(&speaker);
     s_microphone = esp_codec_dev_new(&microphone);
-    return s_speaker && s_microphone ? ESP_OK : ESP_FAIL;
+    if (!s_speaker || !s_microphone) return ESP_FAIL;
+
+    /* The microphone starts with a loud click that takes 100 ms to fade out. So it stays on, and what
+     * nobody asked for is overwritten in the driver's buffers. */
+    esp_codec_dev_sample_info_t format = FORMAT;
+    if (esp_codec_dev_open(s_microphone, &format) != ESP_CODEC_DEV_OK) return ESP_FAIL;
+    return result(esp_codec_dev_set_in_gain(s_microphone, MIC_GAIN_DB));
 }
 
-static esp_err_t result(int codec_error)
-{
-    return codec_error == ESP_CODEC_DEV_OK ? ESP_OK : ESP_FAIL;
-}
-
+/* Starts with the last 25 ms before the call, which are still in the driver's buffers. */
 esp_err_t board_record_start(void)
 {
-    esp_codec_dev_sample_info_t format = FORMAT;
-    int err = esp_codec_dev_open(s_microphone, &format);
-    if (err == ESP_CODEC_DEV_OK) err = esp_codec_dev_set_in_gain(s_microphone, MIC_GAIN_DB);
-    for (int left = SETTLE_MS * SAMPLE_RATE / 1000; left > 0 && err == ESP_CODEC_DEV_OK; left -= BLOCK) {
-        err = esp_codec_dev_read(s_microphone, s_stereo, sizeof(s_stereo));
-    }
-    return result(err);
+    return ESP_OK;
 }
 
 esp_err_t board_record_read(int16_t *pcm, size_t samples)
 {
-    while (samples > 0) {
-        size_t count = samples < BLOCK ? samples : BLOCK;
-        if (esp_codec_dev_read(s_microphone, s_stereo, count * sizeof(s_stereo[0])) != ESP_CODEC_DEV_OK) return ESP_FAIL;
-        for (size_t i = 0; i < count; i++) *pcm++ = s_stereo[i][0];
-        samples -= count;
-    }
-    return ESP_OK;
+    return result(esp_codec_dev_read(s_microphone, pcm, samples * sizeof(*pcm)));
 }
 
 esp_err_t board_record_stop(void)
 {
-    return result(esp_codec_dev_close(s_microphone));
+    return ESP_OK;
 }
 
 esp_err_t board_volume(uint8_t percent)
@@ -132,13 +122,7 @@ esp_err_t board_play_start(void)
 
 esp_err_t board_play_write(const int16_t *pcm, size_t samples)
 {
-    while (samples > 0) {
-        size_t count = samples < BLOCK ? samples : BLOCK;
-        for (size_t i = 0; i < count; i++) s_stereo[i][0] = s_stereo[i][1] = *pcm++;
-        if (esp_codec_dev_write(s_speaker, s_stereo, count * sizeof(s_stereo[0])) != ESP_CODEC_DEV_OK) return ESP_FAIL;
-        samples -= count;
-    }
-    return ESP_OK;
+    return result(esp_codec_dev_write(s_speaker, (void *)pcm, samples * sizeof(*pcm)));
 }
 
 esp_err_t board_play_stop(void)
