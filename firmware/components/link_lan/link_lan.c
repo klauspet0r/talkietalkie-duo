@@ -124,16 +124,18 @@ static int connect_other(void)
     int s = socket(AF_INET, SOCK_STREAM, 0);
     if (s < 0) return -1;
     fcntl(s, F_SETFL, O_NONBLOCK);
-    if (connect(s, (struct sockaddr *)&s_other, sizeof(s_other)) != 0 && errno == EINPROGRESS) {
+    bool connected = connect(s, (struct sockaddr *)&s_other, sizeof(s_other)) == 0;
+    if (!connected && errno == EINPROGRESS) {
         fd_set writable;
         FD_ZERO(&writable);
         FD_SET(s, &writable);
         struct timeval limit = {.tv_usec = CONNECT_MS * 1000};
-        select(s + 1, NULL, &writable, NULL, &limit);
+        int error = 0;
+        socklen_t len = sizeof(error);
+        connected = select(s + 1, NULL, &writable, NULL, &limit) == 1
+                 && getsockopt(s, SOL_SOCKET, SO_ERROR, &error, &len) == 0 && error == 0;
     }
-    struct sockaddr_in peer;
-    socklen_t len = sizeof(peer);
-    if (getpeername(s, (struct sockaddr *)&peer, &len) != 0) { /* still not connected */
+    if (!connected) { /* look for the other box again, it may have a new address */
         close(s);
         s_other.sin_port = 0;
         return -1;
