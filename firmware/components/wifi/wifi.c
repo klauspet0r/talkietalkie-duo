@@ -101,12 +101,14 @@ const char *wifi_join(const char *ssid, const char *password)
         EventBits_t bits = xEventGroupWaitBits(s_events, DOWN | ONLINE, pdFALSE, pdFALSE, pdMS_TO_TICKS(left_ms));
         if (bits & ONLINE) return NULL;
         if (!(bits & DOWN)) {
-            error = s_joined ? "no_address" : "not_found";
+            if (s_joined) error = "no_address";
             esp_wifi_disconnect();
             break;
         }
-        error = why(s_reason);
         if (s_reason == WIFI_REASON_NO_AP_FOUND) break;
+        /* The second refusal often only says that it failed, so it does not replace a better reason. */
+        const char *reason = why(s_reason);
+        if (strcmp(reason, "not_found") != 0) error = reason;
     }
     return error;
 }
