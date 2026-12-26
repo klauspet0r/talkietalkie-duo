@@ -156,15 +156,15 @@ static void play(void)
         return;
     }
     board_light(LIGHT_PLAYING);
-    /* K2 stops it */
-    while (!board_key_down(BOARD_K2) && (count = voice_decode_next(&decoder, pcm, BLOCK)) > 0) {
+    bool stopped = false;
+    while (!(stopped = board_key_down(BOARD_K2)) && (count = voice_decode_next(&decoder, pcm, BLOCK)) > 0) {
         check_volume_keys();
         board_light_level(loudness(pcm, count));
         if (board_play_write(pcm, count) != ESP_OK) break;
     }
     board_play_stop();
     mailbox_in_heard(id);
-    wait_for_release();
+    if (stopped) wait_for_release(); /* this press only stopped it */
 }
 
 static board_light_t resting_light(void)
