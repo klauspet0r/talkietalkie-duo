@@ -12,11 +12,13 @@
 #include "router.h"
 #include "settings.h"
 #include "voice.h"
+#include "wifi.h"
 
 #define TAP_MS         300
 #define POLL_MS        10
 #define BLOCK          320  /* 10 ms of sound */
 #define ERROR_MS       900  /* long enough for two flashes */
+#define HOTSPOT_MS     5000
 #define VOLUME_STEP    10
 #define VOLUME_SAVE_MS 2000 /* writing flash can disturb the sound, so wait until it is quiet */
 #define FRAME_CAP      (VOICE_MAX_BYTES + FRAME_HEADER_BYTES + FRAME_TAG_BYTES)
@@ -69,6 +71,24 @@ static void save_volume(void)
     settings.volume = s_volume;
     settings_save(&settings);
     s_volume_changed = 0;
+}
+
+/* ---- Hotspot ---- */
+
+static void check_hotspot_keys(void)
+{
+    static int64_t since; /* 0: not both pressed, -1: done until they are released */
+    if (!board_key_down(BOARD_K1) || !board_key_down(BOARD_K3)) {
+        since = 0;
+    } else if (since == 0) {
+        since = now_ms();
+    } else if (since > 0 && now_ms() - since >= HOTSPOT_MS) {
+        settings_t settings;
+        settings_get(&settings);
+        since = -1;
+        if (s_keys && settings.mode != DUO_MODE_EASY) wifi_hotspot_open();
+        else show_error(); /* there is no Wi-Fi to set up */
+    }
 }
 
 /* ---- Talking and listening ---- */
@@ -149,6 +169,7 @@ static void play(void)
 
 static board_light_t resting_light(void)
 {
+    if (wifi_hotspot_is_open()) return LIGHT_HOTSPOT;
     router_state_t router = router_state();
     if (router.activity == ROUTER_SENDING) {
         return router.path == DUO_PATH_LAN ? LIGHT_SENDING_LAN
@@ -175,6 +196,7 @@ void app_run(const frame_keys_t *keys)
     while (true) {
         if (board_key_down(BOARD_K2) && record_while_held()) play();
         check_volume_keys();
+        check_hotspot_keys();
         save_volume();
         board_light(resting_light());
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
