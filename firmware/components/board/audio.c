@@ -11,6 +11,7 @@
 
 #define SAMPLE_RATE  32000
 #define MIC_GAIN_DB  24.0
+#define SETTLE_MS    60 /* the microphone starts with a loud click that fades out */
 #define DMA_BLOCKS   6
 #define DMA_FRAMES   160
 #define PLAY_OUT_MS  (DMA_BLOCKS * DMA_FRAMES * 1000 / SAMPLE_RATE + 10)
@@ -93,6 +94,9 @@ esp_err_t board_record_start(void)
     esp_codec_dev_sample_info_t format = FORMAT;
     int err = esp_codec_dev_open(s_microphone, &format);
     if (err == ESP_CODEC_DEV_OK) err = esp_codec_dev_set_in_gain(s_microphone, MIC_GAIN_DB);
+    for (int left = SETTLE_MS * SAMPLE_RATE / 1000; left > 0 && err == ESP_CODEC_DEV_OK; left -= BLOCK) {
+        err = esp_codec_dev_read(s_microphone, s_stereo, sizeof(s_stereo));
+    }
     return result(err);
 }
 
