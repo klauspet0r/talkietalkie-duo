@@ -189,7 +189,7 @@ for (const form of document.forms) {
     if (!work[form.id] || await work[form.id]()) go(1);
   });
 }
-for (const button of document.querySelectorAll('.back')) button.addEventListener('click', () => go(-1));
+for (const button of document.querySelectorAll('.back:not(#change-box)')) button.addEventListener('click', () => go(-1));
 $('change-box').addEventListener('click', readForChange);
 $('mode').addEventListener('change', showProgress);
 $('wifi').addEventListener('input', checkWifi);
