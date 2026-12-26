@@ -42,7 +42,7 @@ These values hold for a clear path. The three open places decide whether they st
 
 Measured on 2026-12-26 on one desk. Box A was joined to a Wi-Fi (a laptop hotspot on channel 1), box B was not. The microphone was replaced with a tone.
 
-A box starts on channel 1, so B would have found A without searching. To measure the search, B was put on each of the other channels before every message. For B that is the same as a router that has moved. **A router that really changes its channel is still open**, because the hotspot does not let us choose one.
+A box starts on channel 1, so B would have found A without searching. To measure the search, B was put on each of the other channels before every message. For B that is the same as a router that has moved. A real router was tested afterwards, see below.
 
 | Case | Tries | Time until the message had arrived |
 |---|---:|---|
@@ -60,6 +60,19 @@ A cannot search, because it is tied to its router. If B is on a wrong channel, A
 |---|---:|---:|
 | Without Wi-Fi ([#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3)) | 0.31 s | 0 |
 | Joined to the same Wi-Fi | 0.31 to 0.32 s | 0 |
+
+### A real router changes its channel
+
+Box A was joined to a home router, box B was not. Both sent 2 s messages in turns while the router was moved twice in its settings. 30 of 30 messages arrived.
+
+| Router moved | A without Wi-Fi | Message during the change | B found A again after A was back |
+|---|---:|---:|---:|
+| 11 to 1 | 88 s | one took 34 s, the others 1.0 to 2.3 s | 2.5 s |
+| 1 to 6 | 88 s | 0.9 to 3.3 s | 4 s |
+
+The router needs most of that time itself. Meanwhile A is not tied to a channel, and both boxes go on talking by radio.
+
+B stops at the first channel where A answers. Twice that was a neighbour (12 instead of 11, 5 instead of 6). On one desk that works, at the edge of the range it may not.
 
 ### Power save
 
