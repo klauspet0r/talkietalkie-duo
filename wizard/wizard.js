@@ -195,6 +195,7 @@ for (const form of document.forms) {
 for (const button of document.querySelectorAll('.back:not(#change-box)')) button.addEventListener('click', () => go(-1));
 $('change-box').addEventListener('click', readForChange);
 $('mode').addEventListener('change', showProgress);
+$('restart').addEventListener('click', () => location.reload());
 $('wifi').addEventListener('input', checkWifi);
 $('show-passwords').addEventListener('change', (event) => {
   for (const input of document.querySelectorAll('.password, .secret')) input.type = event.target.checked ? 'text' : 'password';
