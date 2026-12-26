@@ -54,6 +54,9 @@ function go(offset) {
   $(current).hidden = true;
   current = visible[visible.indexOf(current) + offset];
   $(current).hidden = false;
+  /* A message from the last visit is about settings that may have changed since. */
+  const status = $(current).querySelector('.status');
+  if (status) status.textContent = '';
 
   $('gift').hidden = mode() !== 'long';
   $('own-broker').hidden = mode() !== 'long';
