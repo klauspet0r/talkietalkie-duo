@@ -1,0 +1,105 @@
+name: Release
+
+# A tag vX.Y.Z on main publishes the firmware and the wizard.
+# A pull request that changes this file runs everything except publishing.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [.github/workflows/release.yml]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: talkietalkie-duo.bin
+
+jobs:
+  firmware:
+    name: Release firmware
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Take the version from the tag
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The tag must look like v1.2.3"; exit 1; }
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::The tag is not on main"; exit 1; }
+          echo "${GITHUB_REF_NAME#v}" > firmware/version.txt
+      - name: Build one image for the whole flash
+        shell: bash
+        working-directory: firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py build
+          idf.py merge-bin -o "$IMAGE"
+          mkdir ../release
+          mv "build/$IMAGE" ../release/
+          cd ../release
+          sha256sum "$IMAGE" | tee "$IMAGE.sha256"
+      - name: Check that the image reports the right version
+        shell: bash
+        run: |
+          # The app starts at 0x10000, its version is a text at 0x30 behind that.
+          got=$(dd if="release/$IMAGE" bs=1 skip=$((0x10030)) count=32 status=none | tr -d '\0')
+          [ "$got" = "$(cat firmware/version.txt)" ] || { echo "::error::The image says '$got'"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+
+  site:
+    name: Wizard with this firmware
+    needs: firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - run: |
+          (cd release && sha256sum -c "$IMAGE.sha256")
+          mkdir -p site/wizard/firmware
+          cp -r wizard assets site/
+          cp "release/$IMAGE" site/wizard/firmware/
+          echo '<!doctype html><meta charset="utf-8"><title>TalkieTalkie Duo</title><meta http-equiv="refresh" content="0; url=wizard/"><a href="wizard/">Set up TalkieTalkie Duo</a>' > site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  release:
+    name: GitHub release
+    if: github.event_name == 'push'
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pages:
+    name: GitHub Pages
+    if: github.event_name == 'push'
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

@@ -50,6 +50,23 @@ The first 28 bytes are authenticated along with the body. A complete frame is at
 | 4 | 4 | Number of samples, at most 960,000 (30 s) |
 | 8 | n | Samples, two per byte |
 
+### Test vectors
+
+The secret is the 32 bytes `00 01 02 … 1f`. The voice frame has id 1, the nonce `00 … 0b` and the body `01000000040000007788`. The confirmation has id 1 and the nonce `0c … 17`.
+
+| | Hex |
+|---|---|
+| a2b | `81a0414719070d642bd9522a570f0c7166a878719718bd1c052edef99e8416cb` |
+| b2a | `da8f6a9cc49103b29e710f393ce05ab79d62ff862765f2d6af8bac76ef0d9e44` |
+| topic | `3902ebcabf38d6cbfe21c074b86b7b19` |
+| radio | `0d36f3ef6fe2f44c` |
+| lan | `1470513f25a10dee` |
+| pair | `26344af9` |
+| voice from a | `54544431016100000100000000000000000102030405060708090a0b72cbdba940e3205e8f1c1bedd21330170667a16f2f7ac69dc216` |
+| confirmation from b | `545444310262000001000000000000000c0d0e0f10111213141516171f8b9247b6bf5943d03e57001719b34b` |
+
+`firmware/components/frame/host_test/vectors.py` creates them without using the firmware's code.
+
 ## Paths
 
 ### Home Wi-Fi
@@ -101,6 +118,21 @@ TTD {"ok":false,"error":"wrong_password"}
 
 - `mode` is `easy`, `wifi` or `long`. An empty `broker` means the default.
 - `set` changes only the fields it contains. `wifi` replaces the whole list, at most 4 entries. An entry without `password` keeps the stored one.
+- `broker` is an `mqtts://` or `mqtt://` address, `broker_user` and `broker_password` are its optional login. A new `broker` without them clears the stored login.
 - `secret` needs `box`. A new secret clears the mailbox and starts the message counter again.
 - Everything is checked first. On an error nothing changes.
 - Secret and passwords are never sent back.
+- The box restarts right after a successful `set`. Ask for `info` until it answers again.
+
+| Error | Meaning |
+|---|---|
+| `bad_request` | Not valid JSON, unknown command, or a field with a wrong type, length or value |
+| `not_paired` | The box has no secret yet and the command did not bring one |
+| `storage` | Could not be saved, the old settings are still there |
+| `unknown_wifi` | `test_wifi` for a network that is not stored |
+| `not_found` | The network is not in range or does not use 2.4 GHz |
+| `wrong_password` | The network refused the password |
+| `no_address` | Joined, but the router gave no address |
+| `not_ready` | Cannot test right now, for example in Easy mode |
+
+For a one-fragment transfer only, bit 0 of the first status byte confirms receipt. Bits 4–7 give the responder's current primary channel (1–13). Ignore 0 (unknown or older firmware), 14 and 15. Older readers ignore these padding bits. A sender may use this hint only after a matching acknowledgement and only while disconnected from Wi-Fi. Multi-fragment bitmaps are unchanged.

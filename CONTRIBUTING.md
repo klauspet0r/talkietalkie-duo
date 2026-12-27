@@ -17,6 +17,16 @@ idf.py -p <PORT> flash monitor
 
 If the board does not respond: hold **BOOT**, press **RESET**, release **BOOT**, flash again.
 
+## Run tests without a board
+
+On Debian 13, install the compiler and mbedTLS 3 once with `sudo apt install gcc libc6-dev libmbedtls-dev`. From the repository root, run
+
+```sh
+sh firmware/host_tests/run.sh
+```
+
+Each `firmware/components/*/host_test/test_*.c` builds as a separate program. Give it its own `main` and include the implementation it tests.
+
 ## Report a problem
 
 Use the bug form. Remove Wi-Fi names and passwords from logs first. Security problems go through [SECURITY.md](SECURITY.md), not a public issue.

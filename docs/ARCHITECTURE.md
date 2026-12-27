@@ -49,7 +49,9 @@ The mode is a limit, the router decides within it.
 
 - One message is on its way at a time, oldest first.
 - No confirmation in time (home Wi-Fi 10 s, radio 60 s): try the next path.
-- Through the broker the other box may be off for days. The message stays in the outbox and is sent again after 10 minutes, then with doubling pauses up to 6 hours. A hello from the other box triggers it at once.
+- Through the broker the other box may be off for days. The message stays in the outbox and is sent again after 10 minutes, then with doubling pauses up to 6 hours.
+- If no path could take the message, the next attempt follows after 10 seconds, then with doubling pauses up to 10 minutes.
+- A box says hello on every path that has just come up, and when its full inbox has room again. That shortens the other box's pause to 30 seconds at most.
 - Duplicates are expected and harmless: the receiver knows the message id, confirms again and drops it.
 
 Times are starting values. The spikes [#3](https://github.com/klauspet0r/talkietalkie-duo/issues/3), [#4](https://github.com/klauspet0r/talkietalkie-duo/issues/4) and [#5](https://github.com/klauspet0r/talkietalkie-duo/issues/5) confirm or correct them.

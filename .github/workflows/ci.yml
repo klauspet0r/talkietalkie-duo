@@ -26,3 +26,12 @@ jobs:
         run: |
           . "$IDF_PATH/export.sh"
           idf.py build
+
+  host-tests:
+    name: Host tests
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    steps:
+      - uses: actions/checkout@v6
+      - run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libmbedtls-dev
+      - run: sh firmware/host_tests/run.sh
