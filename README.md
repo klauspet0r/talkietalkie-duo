@@ -12,7 +12,7 @@
 Two [Waveshare ESP32-S3-AUDIO-Boards](https://docs.waveshare.com/ESP32-S3-AUDIO-Board) become a pair that belongs together. Speak into one and the other lights up. The message waits there until someone taps the key. No screen, no app, no account.
 
 > [!NOTE]
-> **In development, not ready to flash yet.** This page describes how version 1.0 will work. See the [plan](docs/PLAN.md) and the [milestones](https://github.com/klauspet0r/talkietalkie-duo/milestones) for what is done.
+> **Pre-release: ready to try, not finished.** Have two boards? Open the [setup page](https://klauspet0r.github.io/talkietalkie-duo/) in Chrome or Edge and follow the [guide](docs/getting-started.md). Installing replaces what is on the boards. Not tested yet: boxes in two separate homes, and radio outdoors or between floors. Something went wrong? See [troubleshooting](docs/troubleshooting.md) or [tell us](https://github.com/klauspet0r/talkietalkie-duo/issues).
 
 ## Three ways to reach the other box
 
